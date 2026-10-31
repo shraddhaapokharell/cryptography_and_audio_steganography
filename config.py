@@ -1,0 +1,2 @@
+MAGIC = b'ST'
+HEADER_LEN = 4
