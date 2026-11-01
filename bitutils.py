@@ -2,7 +2,7 @@ import numpy as np
 import struct
 import operator
 
-from cryptography_and_audio_stagenography.config import MAGIC, HEADER_LEN
+from cryptography_and_audio_stagenography.config import MAGIC, HEADER_LEN, L
 
 
 def bytes_to_bits(data):
@@ -21,8 +21,8 @@ def bits_to_bytes(bits):
     "input numpy array of 0s and 1s, output bytes"
     bits = np.asarray(bits)
     
-    if bits.ndim != 1 or bits.shape[0] %8 !=0:
-        raise ValueError("Input array must have shape (any multiple of 8,) for conversion to bytes.")
+    if bits.ndim != 1 or bits.shape[0] %L !=0:
+        raise ValueError("Input array must have shape (any multiple of L(chip length),) for conversion to bytes.")
 
     if not np.isin(bits, [0, 1]).all():
         raise ValueError("Input must be a numpy array of 0s and 1s.")
