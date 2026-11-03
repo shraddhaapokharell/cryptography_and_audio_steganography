@@ -2,7 +2,7 @@ import numpy as np
 import struct
 import operator
 
-from cryptography_and_audio_stagenography.config import MAGIC, ST_HEADER_LEN, L
+from config import MAGIC, ST_HEADER_LEN, L
 
 
 def bytes_to_bits(data):
