@@ -5,9 +5,7 @@ import sys
 import soundfile as sf
 import numpy as np
 from scipy.signal import resample_poly
-
-
-target_sr = 16000
+from config import target_sr
 
 def preprocess_wav(input_file, output_file=None):
     

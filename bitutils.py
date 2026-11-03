@@ -2,7 +2,7 @@ import numpy as np
 import struct
 import operator
 
-from cryptography_and_audio_stagenography.config import MAGIC, HEADER_LEN, L
+from cryptography_and_audio_stagenography.config import MAGIC, ST_HEADER_LEN, L
 
 
 def bytes_to_bits(data):
@@ -48,8 +48,8 @@ def build_header(payload_length):
 def parse_header(header):
     "Parse the header and return the payload length."
 
-    if len(header) != HEADER_LEN:
-        raise ValueError(f"Header must be exactly {HEADER_LEN} bytes long.")
+    if len(header) != ST_HEADER_LEN:
+        raise ValueError(f"Header must be exactly {ST_HEADER_LEN} bytes long.")
     
     magic, payload_length = struct.unpack('>2sH', header)
     

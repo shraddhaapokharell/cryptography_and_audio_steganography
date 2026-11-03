@@ -1,4 +1,5 @@
 import numpy as np
+from config import SNR_DB, L
 
 #from cryptography_and_audio_stagenography.au
 
@@ -36,7 +37,7 @@ def capacity_bits(n_sample, L): #
     return n_sample // L
 
 
-def alpha_from_snr(cover,snr_db):
+def alpha_from_snr(cover,SNR_DB):
     
     cover = np.asarray(cover, dtype=np.float64)
     
@@ -44,7 +45,7 @@ def alpha_from_snr(cover,snr_db):
         raise ValueError("Cover audio must be a 1D array.")
     if len(cover) == 0:
         raise ValueError("Cover audio cannot be empty.")
-    if snr_db <= 0:
+    if SNR_DB <= 0:
         raise ValueError("SNR_DB must be a positive value.")
 
     rms_cover = np.sqrt(np.mean(cover ** 2))
@@ -52,7 +53,7 @@ def alpha_from_snr(cover,snr_db):
     if rms_cover == 0 or rms_cover < 1e-6:
         raise ValueError("Cover audio has too low RMS value for reliable alpha calculation.")
 
-    alpha = float(rms_cover * (10 ** (-snr_db / 20)))
+    alpha = float(rms_cover * (10 ** (-SNR_DB / 20)))
 
     return alpha
 
