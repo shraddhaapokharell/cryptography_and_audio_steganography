@@ -13,8 +13,10 @@ ITERATIONS = 600_000
 MAX_ITERATIONS = 5_000_000
 PN_SALT = b"PN_salt_V1"
 
+
+
 def derive_key(password, salt, iterations):
-    checkpassword(password)
+    check_password(password)
     if not isinstance(salt, bytes):
         raise TypeError("Salt must be bytes")
     if len(salt) != SALT_LEN:

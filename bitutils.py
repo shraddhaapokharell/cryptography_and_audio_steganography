@@ -45,7 +45,7 @@ def build_header(payload_length):
     
     return header
 
-def parse_header(header):
+def parse_header(header): #header in bytes
     "Parse the header and return the payload length."
 
     if len(header) != ST_HEADER_LEN:
