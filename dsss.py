@@ -1,9 +1,6 @@
 import numpy as np
-from config import SNR_DB, L
 
-#from cryptography_and_audio_stagenography.au
-
-def make_pn(seed,n_sample): 
+def make_pn(seed : int, n_sample :int): 
     """n_sample: length of the pseudo-random sequence
     seed: seed for the random number generator"""
     
@@ -18,17 +15,19 @@ def make_pn(seed,n_sample):
 
     rng = np.random.default_rng(seed)
     pn_unipolar = rng.integers(0, 2, size=n_sample)
-    pn_sequence = 2 * pn_unipolar.astype(np.float64) - 1
+    pn_sequence = 2 * pn_unipolar.astype(np.float64) - 1 #making it bipolar
     
     return pn_sequence
 
 
-def capacity_bits(n_sample, L): #
+def capacity_bits(n_sample :int , L :int): 
+    #divide length of audio with chip sequence to know how much data the audio can hold
     
     if not isinstance(n_sample, (int, np.integer)):
-        raise TypeError("Length value must be an integer.")
+        raise TypeError("Length of audio must be an integer.")
     if n_sample <= 0:
-        raise ValueError("Length must be a positive integer.")
+        raise ValueError("Length of audio must be a positive integer.")
+    
     if not isinstance(L, (int, np.integer)):
         raise TypeError("L value must be an integer.")
     if L <= 0:
@@ -37,8 +36,13 @@ def capacity_bits(n_sample, L): #
     return n_sample // L
 
 
-def alpha_from_snr(cover,SNR_DB):
-    
+def alpha_from_snr(cover, SNR_DB : int):
+
+    """ Calculate alpha from SNR 
+    SNR = 20 log10( rms(audio)/ rms(noise) )
+    rms(noise)= alpha
+    so, SNR = 20 log10( rms(audio)/ alpha )"""
+
     cover = np.asarray(cover, dtype=np.float64)
     
     if cover.ndim != 1:
@@ -58,8 +62,9 @@ def alpha_from_snr(cover,SNR_DB):
     return alpha
 
 
-def spread(bits, pn_sequence, L, alpha):
-
+def spread(bits, pn_sequence, L:int, alpha):
+    #bits : input array that conatins amplitude of audio signal
+  
     if bits.ndim != 1:
         raise ValueError("Input array must have shape one dimensional")
     if not np.isin(bits, [0, 1]).all():
@@ -76,13 +81,14 @@ def spread(bits, pn_sequence, L, alpha):
     if len(pn_sequence) < n_bits * L:
         raise ValueError("PN sequence length must be at least n_bits * L.")
 
-    bits_bipolar = 2 * bits.astype(np.float64) - 1
+    bits_bipolar = 2 * bits.astype(np.float64) - 1 #making bits bipolar
 
-    bits_repeated= np.repeat(bits_bipolar, L)
-    return bits_repeated * pn_sequence[:n_bits * L] * alpha
+    bits_repeated= np.repeat(bits_bipolar, L) #reapating bits for length of chip i.e a bit will be repeated L times
+    return bits_repeated * pn_sequence[:n_bits * L] * alpha #multiplying audio signal by (pn sequence * alpha)
 
 
 def correlate(signal, pn_sequence, L, n_bits):
+    #correlate the signal 
     
     if signal.ndim != 1:
         raise ValueError("Signal must be a 1D array.")
@@ -94,16 +100,20 @@ def correlate(signal, pn_sequence, L, n_bits):
         raise ValueError("L must be a positive integer.")  
     if n_bits <= 0:
         raise ValueError("n_bits must be a positive integer.")
+    
     signal = signal.astype(np.float64)
     product = signal[:n_bits * L] * pn_sequence[:n_bits * L]
-    blocks = product.reshape(n_bits, L)
-    correlations = blocks.sum(axis=1)
+    blocks = product.reshape(n_bits, L) # organize in rows and column of n_bits*L
+    correlations = blocks.sum(axis=1) #sum of each block is taken and we have n_bits length 1-D matrix
+    
     return correlations
 
-def despread(signal, pn_sequence, L, n_bits):
 
+def despread(signal, pn_sequence, L, n_bits):
+    #despread the signal using correlation
+    
     corr = correlate(signal, pn_sequence, L, n_bits)
-    bits = (corr > 0).astype(np.uint8)
+    bits = (corr > 0).astype(np.uint8) # converting boolean value into integer array containing 0's and 1's
 
     return bits
     

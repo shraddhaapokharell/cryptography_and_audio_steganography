@@ -2,11 +2,11 @@ import numpy as np
 import struct
 import operator
 
-from config import MAGIC, ST_HEADER_LEN, L
+from config import MAGIC, ST_HEADER_LEN, ST_HEADER_FMT
 
 
 def bytes_to_bits(data):
-    "input bytes or bytearray, output numpy array of 0s and 1s"
+    #input bytes or bytearray, output numpy array of 0s and 1s
     
     if not isinstance(data, (bytes, bytearray, memoryview)):
         raise TypeError("Input data must be bytes, bytearray, or memoryview.")
@@ -18,11 +18,12 @@ def bytes_to_bits(data):
 
 
 def bits_to_bytes(bits):
-    "input numpy array of 0s and 1s, output bytes"
+    #input numpy array of 0s and 1s, output bytes
+    
     bits = np.asarray(bits)
     
-    if bits.ndim != 1 or bits.shape[0] %L !=0:
-        raise ValueError("Input array must have shape (any multiple of L(chip length),) for conversion to bytes.")
+    if bits.ndim != 1 or bits.shape[0] %8 !=0:
+        raise ValueError("Input array must be divisible by 8 for conversion to bytes.")
 
     if not np.isin(bits, [0, 1]).all():
         raise ValueError("Input must be a numpy array of 0s and 1s.")
@@ -34,24 +35,27 @@ def bits_to_bytes(bits):
 
 
 def build_header(payload_length):
-    "Build a header for the payload length."
+    #Build a header for the payload length 
+    #payload length is in bytes
 
     payload_length = operator.index(payload_length)
     
     if payload_length < 0 or payload_length > 0xFFFF:
         raise ValueError("Payload length must be a non-negative integer less than 65535.")
     
-    header = struct.pack('>2sH', MAGIC, payload_length)
+    header = struct.pack(ST_HEADER_FMT, MAGIC, payload_length)
     
     return header
 
-def parse_header(header): #header in bytes
-    "Parse the header and return the payload length."
+
+def parse_header(header): 
+    #header in bytes
+    #Parse the header and return the payload length.
 
     if len(header) != ST_HEADER_LEN:
         raise ValueError(f"Header must be exactly {ST_HEADER_LEN} bytes long.")
     
-    magic, payload_length = struct.unpack('>2sH', header)
+    magic, payload_length = struct.unpack(ST_HEADER_FMT, header)
     
     if magic != MAGIC:
         raise ValueError("Invalid magic number in header.")
