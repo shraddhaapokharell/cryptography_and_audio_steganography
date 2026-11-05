@@ -1,8 +1,8 @@
 import config as cfg
-from crypto import  derive_pn_seed, decrypt, BLOB_LEN
-from audio_io import read_wav
-from dsss import make_pn, capacity_bits, despread
-from bitutils import  bits_to_bytes, parse_header
+from src.crypto import  derive_pn_seed, decrypt, BLOB_LEN
+from src.audio_io import read_wav
+from src.dsss import make_pn, capacity_bits, despread
+from src.bitutils import  bits_to_bytes, parse_header
 
 
 def extract(stego_path, password, L=cfg.L):

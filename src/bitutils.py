@@ -58,6 +58,6 @@ def parse_header(header):
     magic, payload_length = struct.unpack(ST_HEADER_FMT, header)
     
     if magic != MAGIC:
-        raise ValueError("Invalid magic number in header.")
+        raise ValueError("Invalid magic number in header. Not a stego file")
     
     return payload_length

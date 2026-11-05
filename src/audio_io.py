@@ -5,10 +5,12 @@ import soundfile as sf
 def read_wav(path):
     """Read WAV audio and return mono float64 samples and sample rate."""
 
-    audio, sr = sf.read(path, dtype="float64", always_2d=True)
-
-    # Convert stereo/multichannel audio to mono
-    audio = audio.mean(axis=1)
+    try:
+        audio, sr = sf.read(path, dtype="float64", always_2d=True)
+    except Exception as e:
+        raise ValueError(f"Failed to read audio file: {path}. Reason: {e}") from e
+    
+    audio = audio.mean(axis=1)  # Convert stereo/multichannel audio to mono
 
     return audio, sr
 

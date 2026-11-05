@@ -1,3 +1,4 @@
 data/
 .venv/
 test_file.py
+__pycache__/

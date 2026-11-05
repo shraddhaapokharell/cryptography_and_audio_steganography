@@ -82,7 +82,7 @@ def decrypt(ciphertext : bytes, password : str):
     version, iterations = struct.unpack(">BI", header[:5])
 
     if version != VERSION:
-        raise ValueError(f"Unsupported version: {version}") 
+        raise NotImplementedError(f"Unsupported version: {version}") 
     if iterations <= 0 or iterations > MAX_ITERATIONS:
         raise ValueError(f"Invalid number of iterations: {iterations}") 
     
