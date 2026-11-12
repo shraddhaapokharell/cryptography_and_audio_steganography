@@ -111,6 +111,7 @@ def correlate(signal, pn_sequence, L, n_bits):
 
 def despread(signal, pn_sequence, L, n_bits):
     #despread the signal using correlation
+    #n_bits : no of bits in texxt that needs to be extracted
     
     corr = correlate(signal, pn_sequence, L, n_bits)
     bits = (corr > 0).astype(np.uint8) # converting boolean value into integer array containing 0's and 1's

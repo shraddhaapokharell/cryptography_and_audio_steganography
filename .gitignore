@@ -1,4 +1,6 @@
 data/
 .venv/
 test_file.py
-__pycache__/
+__pycache__/experiments/data
+test.py
+experiments/ber_results_normal_embedding.csv

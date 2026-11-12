@@ -1,5 +1,6 @@
 import numpy as np
 import soundfile as sf
+import config as cfg
 
 
 def read_wav(path):
@@ -9,7 +10,10 @@ def read_wav(path):
         audio, sr = sf.read(path, dtype="float64", always_2d=True)
     except Exception as e:
         raise ValueError(f"Failed to read audio file: {path}. Reason: {e}") from e
-    
+
+    if sr != cfg.TARGET_SR:
+        raise ValueError(f"Expected {cfg.TARGET_SR} Hz, got {sr} Hz")
+
     audio = audio.mean(axis=1)  # Convert stereo/multichannel audio to mono
 
     return audio, sr

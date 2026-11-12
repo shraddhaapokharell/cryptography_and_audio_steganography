@@ -50,7 +50,7 @@ def build_header(payload_length):
 
 def parse_header(header): 
     #header in bytes
-    #Parse the header and return the payload length.
+    #Parse the header and return the payload length (includes length of AES blob)
 
     if len(header) != ST_HEADER_LEN:
         raise ValueError(f"Header must be exactly {ST_HEADER_LEN} bytes long.")

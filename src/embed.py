@@ -7,15 +7,19 @@ from src.bitutils import build_header, bytes_to_bits
 from src.dsss import make_pn, capacity_bits,alpha_from_snr, spread
 
 
-def embed(cover_path, out_path, message : bytes, password :str, L=cfg.L, SNR_DB=cfg.SNR_DB):
-    
+def embed(cover_path, out_path, message : bytes, password :str, L=None, SNR_DB=None):
+
+    if L is None:
+        L = cfg.L
+
+    if SNR_DB is None:
+        SNR_DB = cfg.SNR_DB
+
     if not isinstance(message, bytes):
         raise TypeError("Message must be bytes.")
 
     cover, sr = read_wav(cover_path)
-    if sr != cfg.TARGET_SR:
-        raise ValueError(f"Sample rate of cover audio must be {cfg.TARGET_SR} Hz, got {sr} Hz. Use preprocess_wav.py to resample the audio.")
-    
+      
     n_sample = len(cover) #length of sample cover
     
     blob = encrypt(message, password) #AES blob
@@ -41,9 +45,12 @@ def embed(cover_path, out_path, message : bytes, password :str, L=cfg.L, SNR_DB=
 
     measured_snr = 20 * np.log10(np.sqrt(np.mean(cover[:len(sp)]**2)) / np.sqrt(np.mean(sp**2)))
     return {
-        "alpha": alpha,
+        "bits": bits,
         "n_bits" : len(bits),
+        "alpha": alpha,
+        "measured_snr" : measured_snr,
         "bytes_used" : len(frame),
-        "capacity_bits": capacity,
-        "measured_snr" : measured_snr
+        "capacity_bits": capacity,     
+        "SNR": SNR_DB     
     }
+

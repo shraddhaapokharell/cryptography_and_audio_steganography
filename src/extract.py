@@ -8,9 +8,7 @@ from src.bitutils import  bits_to_bytes, parse_header
 def extract(stego_path, password, L=cfg.L):
    
     stego, sr = read_wav(stego_path)
-    if sr != cfg.TARGET_SR:
-        raise ValueError(f"Sample rate is {sr} it should be {cfg.TARGET_SR}")
-
+    
     pn_sequence = make_pn(derive_pn_seed(password), len(stego))
 
     capacity = capacity_bits(len(stego), L)
